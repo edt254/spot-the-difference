@@ -273,6 +273,34 @@ export function drawObservatory(ctx, alt, t) {
   for (let i = 0; i < 5; i++) {
     ell(ctx, 392 - i * 26, 478 - i * 7, 17 - i, 6.5, 'rgba(200,190,220,0.75)');
   }
+
+  // Aurora ribbons drifting over the hill, and pine silhouettes
+  // framing the foreground corners.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let band = 0; band < 3; band++) {
+    ctx.beginPath();
+    for (let x = -20; x <= 660; x += 20) {
+      const y = 44 + band * 30 + Math.sin(x * 0.011 + t * 0.0008 + band * 1.7) * 17;
+      if (x === -20) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = ['rgba(90,255,190,0.20)', 'rgba(120,200,255,0.16)', 'rgba(200,140,255,0.14)'][band];
+    ctx.lineWidth = 26 - band * 5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  ctx.restore();
+  const foregroundPine = (x, base, s) => {
+    rr(ctx, x - 4 * s, base - 26 * s, 8 * s, 26 * s, 3, '#2a1e3e');
+    for (let i = 0; i < 3; i++) {
+      const w = (44 - i * 11) * s;
+      const y = base - (24 + i * 30) * s;
+      poly(ctx, [[x - w, y], [x + w, y], [x, y - 42 * s]], '#1e3a4a');
+    }
+  };
+  foregroundPine(24, 506, 1.1);
+  foregroundPine(634, 508, 1.05);
 }
 
 function mushroom(ctx, x, y, s, cap, spots) {
@@ -586,4 +614,35 @@ export function drawForest(ctx, alt, t) {
     line(ctx, ax, ay - 10, ax + 3, ay - 15, '#5c4630', 2.6);
   }
   mushroom(ctx, 606, 492, 0.42, '#ff8fab', [[-16, -74, 9], [18, -66, 8]]);
+
+  // Sunbeams through the canopy and a string of paper lanterns.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 4; i++) {
+    const rx = 90 + i * 150 + Math.sin(t * 0.0006 + i * 2.1) * 10;
+    const beam = ctx.createLinearGradient(rx, 0, rx + 70, 500);
+    beam.addColorStop(0, 'rgba(255,240,180,0.22)');
+    beam.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(rx, -10);
+    ctx.lineTo(rx + 52, -10);
+    ctx.lineTo(rx + 170, 500);
+    ctx.lineTo(rx + 84, 500);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  curve(ctx, 286, 214, 420, 252, 560, 196, 'rgba(90,60,40,0.8)', 2.8);
+  for (let i = 0; i < 7; i++) {
+    const tPos = (i + 0.5) / 7;
+    const lx = 286 + (560 - 286) * tPos;
+    const ly = 214 + (196 - 214) * tPos + Math.sin(tPos * Math.PI) * 20 + 14;
+    lantern(ctx, lx, ly, 13, ['#ff8fab', '#ffb43a', '#7fd8c9'][i % 3], true);
+  }
+  // Foreground leaves framing the top corners.
+  for (let i = 0; i < 9; i++) {
+    leaf(ctx, 16 + i * 26, 12 + (i % 3) * 13, 24, i % 2 ? '#2f7a52' : '#45a06a', 0.9 - i * 0.14);
+    leaf(ctx, 624 - i * 26, 12 + ((i + 1) % 3) * 13, 24, i % 2 ? '#45a06a' : '#2f7a52', -0.9 + i * 0.14);
+  }
 }

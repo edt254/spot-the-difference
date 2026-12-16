@@ -113,7 +113,7 @@ function buildLevelSelect() {
     // A wide crop of the scene's top half keeps the level strip compact
     // enough that the whole atelier fits one desktop screen.
     preview.width = 320;
-    preview.height = 100;
+    preview.height = 82;
     const pctx = preview.getContext('2d');
     pctx.scale(0.5, 0.5);
     lv.draw(pctx, new Set(), 1400);
@@ -346,18 +346,24 @@ function drawMarker(ctx, diff, order, now) {
   const born = state.foundAt.get(diff.id) || 0;
   const age = born ? Math.min(1, (now - born) / 420) : 1;
   const pop = age >= 1 ? 1 : 0.55 + 0.62 * age - 0.17 * age * age;
-  const r = Math.max(30, diff.r * 0.82) * pulse * pop;
+  const r = Math.max(35, diff.r * 0.94) * pulse * pop;
   ctx.save();
+  // Soft outer glow so found rings read even in a thumbnail.
+  ctx.beginPath();
+  ctx.arc(diff.x, diff.y, r + 5, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,90,74,0.35)';
+  ctx.lineWidth = 12;
+  ctx.stroke();
   ctx.beginPath();
   ctx.arc(diff.x, diff.y, r, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255,247,232,0.95)';
-  ctx.lineWidth = 9;
+  ctx.strokeStyle = 'rgba(255,247,232,0.98)';
+  ctx.lineWidth = 11;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(diff.x, diff.y, r, 0, Math.PI * 2);
   ctx.strokeStyle = '#ff5a4a';
-  ctx.lineWidth = 4.6;
-  ctx.setLineDash([13, 8]);
+  ctx.lineWidth = 5.6;
+  ctx.setLineDash([14, 8]);
   ctx.lineDashOffset = -now * 0.02;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -365,14 +371,14 @@ function drawMarker(ctx, diff, order, now) {
   const bx = diff.x + r * 0.74;
   const by = diff.y - r * 0.74;
   ctx.beginPath();
-  ctx.arc(bx, by, 14, 0, Math.PI * 2);
+  ctx.arc(bx, by, 16.5, 0, Math.PI * 2);
   ctx.fillStyle = '#159a8c';
   ctx.fill();
   ctx.strokeStyle = '#fff7e8';
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 15px "Trebuchet MS", sans-serif';
+  ctx.font = '900 17px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(order), bx, by + 1);

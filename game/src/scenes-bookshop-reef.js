@@ -266,6 +266,17 @@ export function drawBookshop(ctx, alt, t) {
     rr(ctx, 452 - i * 4, 442 - i * 17, 74 - i * 8, 16, 4, c, INK);
     line(ctx, 458 - i * 4, 450 - i * 17, 512 - i * 10, 450 - i * 17, 'rgba(255,247,232,0.7)', 2.6);
   });
+
+  // Lamplight warmth and dust motes drifting in it.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const warmGlow = ctx.createRadialGradient(448, 290, 24, 448, 290, 330);
+  warmGlow.addColorStop(0, 'rgba(255,205,120,0.30)');
+  warmGlow.addColorStop(1, 'rgba(255,205,120,0)');
+  ctx.fillStyle = warmGlow;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  sparkles(ctx, rng, 16, [30, 40, 610, 420], '#ffe9b8', t);
 }
 
 function fish(ctx, x, y, s, body, fin, flip = 1) {
@@ -570,6 +581,34 @@ export function drawReef(ctx, alt, t) {
   // Foreground kelp framing the corners.
   seaweed(ctx, 14, 500, 168, 'rgba(24,110,84,0.85)', sway * 1.2);
   seaweed(ctx, 628, 500, 150, 'rgba(24,110,84,0.8)', -sway * 1.2);
+
+  // God rays slanting down through the water, breathing slowly.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) {
+    const rx = 70 + i * 128 + Math.sin(t * 0.0007 + i * 1.6) * 14;
+    const ray = ctx.createLinearGradient(rx, 0, rx + 90, 500);
+    ray.addColorStop(0, 'rgba(190,240,255,0.20)');
+    ray.addColorStop(1, 'rgba(190,240,255,0)');
+    ctx.fillStyle = ray;
+    ctx.beginPath();
+    ctx.moveTo(rx, -10);
+    ctx.lineTo(rx + 44, -10);
+    ctx.lineTo(rx + 150, 500);
+    ctx.lineTo(rx + 62, 500);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  // Big soft foreground corals in the bottom corners for depth.
+  coralBranch(ctx, 30, 512, 1.5, 'rgba(214,84,120,0.9)', rng);
+  coralBranch(ctx, 618, 514, 1.4, 'rgba(150,96,220,0.9)', rng);
+  for (let i = 0; i < 8; i++) {
+    flower(ctx, 16 + (i % 4) * 20, 488 - Math.floor(i / 4) * 20, 9,
+      i % 2 ? '#ff8fab' : '#ffb43a', '#fff3c4');
+    flower(ctx, 624 - (i % 4) * 20, 490 - Math.floor(i / 4) * 20, 9,
+      i % 2 ? '#c9a8f0' : '#ff8fab', '#fff3c4');
+  }
 
   // Rising bubbles, same stream on both panels.
   for (let i = 0; i < 22; i++) {

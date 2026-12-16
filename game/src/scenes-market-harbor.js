@@ -269,6 +269,25 @@ export function drawMarket(ctx, alt, t) {
     curve(ctx, bx, by, bx + 4 * s, by - 7 * s, bx + 13 * s, by, 'rgba(90,60,80,0.75)', 2.8);
   }
 
+  // Warm morning glow washing down from the sun corner.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const sunGlow = ctx.createRadialGradient(560, 40, 30, 560, 40, 520);
+  sunGlow.addColorStop(0, 'rgba(255,220,140,0.34)');
+  sunGlow.addColorStop(1, 'rgba(255,220,140,0)');
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+  // Foreground flower crates anchoring the bottom corners.
+  crate(ctx, 4, 458, 78, 38, '#a86a3a');
+  crate(ctx, 540, 458, 96, 38, '#a86a3a');
+  for (let i = 0; i < 5; i++) {
+    flower(ctx, 16 + i * 14, 454 - (i % 2) * 8, 10, i % 2 ? '#ff8fab' : '#ffd23e', '#fff3c4');
+  }
+  for (let i = 0; i < 7; i++) {
+    flower(ctx, 554 + i * 14, 454 - (i % 2) * 8, 10, i % 2 ? '#c9a8f0' : '#ff8fab', '#fff3c4');
+  }
+
   sparkles(ctx, rng, 10, [20, 30, 620, 300], '#fff3c4', t);
 }
 
@@ -489,4 +508,13 @@ export function drawHarbor(ctx, alt, t) {
     line(ctx, sx, sy - 4, sx, sy + 4, '#ffe9b8', 2.4);
     ctx.restore();
   }
+  // Sunset glow pooling on the water under the sun.
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const pool = ctx.createRadialGradient(330, 320, 20, 330, 360, 330);
+  pool.addColorStop(0, 'rgba(255,180,90,0.30)');
+  pool.addColorStop(1, 'rgba(255,180,90,0)');
+  ctx.fillStyle = pool;
+  ctx.fillRect(0, 240, W, 260);
+  ctx.restore();
 }
