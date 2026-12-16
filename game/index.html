@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Take — Spot-the-Difference Atelier</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky-dots" aria-hidden="true"></div>
+<main id="app">
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="lens lens-a"></span>
+        <span class="lens lens-b"></span>
+      </div>
+      <div class="brand-words">
+        <h1>DOUBLE&nbsp;TAKE</h1>
+        <p>Spot-the-Difference Atelier</p>
+      </div>
+    </div>
+    <div class="top-stats" aria-label="Game status">
+      <div class="stat-pill remain-pill">
+        <span class="stat-label">Still hiding</span>
+        <strong id="remainCount">7</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Found</span>
+        <strong id="foundCount">0 / 7</strong>
+      </div>
+      <div class="stat-pill" id="timerPill">
+        <span class="stat-label">Time</span>
+        <strong id="timerText">00:00</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Score</span>
+        <strong id="scoreText">0</strong>
+      </div>
+      <div class="stat-pill combo-pill">
+        <span class="stat-label">Combo</span>
+        <strong id="comboText">×1</strong>
+      </div>
+    </div>
+    <nav class="top-actions" aria-label="Game actions">
+      <button id="hintBtn" class="action-btn hint-btn" type="button">
+        <span class="btn-glyph">✦</span> Hint <span id="hintCount" class="btn-badge">3</span>
+      </button>
+      <button id="pauseBtn" class="action-btn" type="button">Pause</button>
+      <button id="restartBtn" class="action-btn" type="button">Restart</button>
+      <button id="soundBtn" class="action-btn icon-btn" type="button" aria-label="Toggle sound">♪</button>
+    </nav>
+  </header>
+
+  <section id="levelBanner" aria-live="polite">
+    <div class="banner-left">
+      <span id="levelKicker">Level 1 · Gentle warm-up</span>
+      <h2 id="levelName">Sunrise Market</h2>
+    </div>
+    <p id="levelBlurb">Two market mornings, seven quiet changes. Tap either picture where they disagree.</p>
+    <div class="banner-right">
+      <div id="progressDots" aria-label="Differences found"></div>
+      <div id="progressTrack"><div id="progressFill"></div></div>
+      <span id="parText">Par 1:30 · best ★★★</span>
+    </div>
+  </section>
+
+  <section id="stage" aria-label="The two pictures">
+    <figure class="panel-card" id="panelCardA">
+      <figcaption>
+        <span class="panel-tag tag-original">Original</span>
+        <span class="panel-note">study me</span>
+      </figcaption>
+      <div class="canvas-wrap">
+        <canvas id="canvasA" width="640" height="500" tabindex="0"
+          aria-label="Original picture. Click a difference, or use arrow keys and Enter."></canvas>
+      </div>
+    </figure>
+
+    <div id="versusBadge" aria-hidden="true">
+      <span>vs</span>
+      <small id="versusCount">7 to find</small>
+    </div>
+
+    <figure class="panel-card" id="panelCardB">
+      <figcaption>
+        <span class="panel-tag tag-twin">The Twin</span>
+        <span class="panel-note">something changed…</span>
+      </figcaption>
+      <div class="canvas-wrap">
+        <canvas id="canvasB" width="640" height="500" tabindex="0"
+          aria-label="Twin picture. Click a difference, or use arrow keys and Enter."></canvas>
+      </div>
+    </figure>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <div id="overlay" class="hidden">
+      <div class="overlay-card" id="overlayCard">
+        <p class="overlay-kicker" id="overlayKicker">Level complete</p>
+        <h3 id="overlayTitle">Every difference found!</h3>
+        <div id="starRow" aria-label="Stars earned"><span>★</span><span>★</span><span>★</span></div>
+        <div class="overlay-stats">
+          <div><span>Time</span><strong id="ovTime">0:00</strong></div>
+          <div><span>Accuracy</span><strong id="ovAccuracy">100%</strong></div>
+          <div><span>Score</span><strong id="ovScore">0</strong></div>
+          <div><span>Hints used</span><strong id="ovHints">0</strong></div>
+        </div>
+        <p id="overlayNote">Sharp eyes. The next picture is sneakier.</p>
+        <div class="overlay-actions">
+          <button id="ovReplayBtn" class="action-btn" type="button">Replay</button>
+          <button id="ovNextBtn" class="action-btn primary-btn" type="button">Next level →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="bottomBar">
+    <nav id="levelSelect" aria-label="Choose a level"></nav>
+    <div id="howTo">
+      <strong>How to hunt</strong>
+      <span>Click either picture · <kbd>H</kbd> hint · <kbd>P</kbd> pause · <kbd>←↑↓→</kbd> + <kbd>Enter</kbd> keyboard lens · wrong taps cost 25 pts</span>
+      <span id="mistakeText">Mistakes 0</span>
+    </div>
+  </footer>
+</main>
+<noscript><p style="color:#fff7e8;text-align:center;font-weight:700">
+  Double Take needs JavaScript to paint its two pictures.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
