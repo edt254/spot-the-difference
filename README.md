@@ -1,20 +1,23 @@
 # Double Take — Spot-the-Difference Atelier
 
 A spot-the-difference game with six hand-illustrated pictures, each painted
-twice by the same code: once as the original, once as its twin with seven
+twice by the same code: once as the original, once as its twin with a few
 quiet changes. Find them all.
 
 ## The pictures
 
-1. **Sunrise Market** — a market morning, a cat in a bow, one escaping balloon.
-2. **Harbor at Dusk** — lighthouse, sailboat, gulls and a crate of crabs.
-3. **The Cozy Bookshop** — rain, a sleeping shop cat and a clock that lies.
-4. **Coral Reef Post Office** — a turtle delivering post, an octopus in a sailor hat.
-5. **Observatory Hill** — a rocket, a ringed planet and an owl in a scarf.
-6. **Mushroom Forest Tea Party** — cake, cherries and a fox who dresses for tea.
+Difficulty climbs one step per picture: more differences, and subtler
+ones — from big colour swaps down to a missing crater and a candle flame.
 
-42 differences in all. Difficulty, par time and tap generosity tighten as
-you go; stars are kept per picture.
+1. **Sunrise Market** (Easy ★☆☆☆☆☆, 5 differences) — a market morning and one escaping balloon.
+2. **Harbor at Dusk** (Gentle ★★☆☆☆☆, 6) — lighthouse, sailboat, gulls and a crate of crabs.
+3. **The Cozy Bookshop** (Tricky ★★★☆☆☆, 7) — rain, a sleeping shop cat and a clock that lies.
+4. **Coral Reef Post Office** (Hard ★★★★☆☆, 8) — a turtle delivering post, an octopus in a sailor hat.
+5. **Observatory Hill** (Expert ★★★★★☆, 9) — a rocket, a ringed planet and an owl in a scarf.
+6. **Mushroom Forest Tea Party** (Master ★★★★★★, 10) — cake, cherries and a fox who dresses for tea.
+
+45 differences in all. Par time and tap generosity tighten as you go;
+stars are kept per picture.
 
 ## How to play
 

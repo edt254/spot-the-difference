@@ -19,6 +19,7 @@ const ctxB = canvasB.getContext('2d');
 const state = {
   levelIndex: 0,
   found: new Map(), // diff id -> order found (1-based)
+  foundAt: new Map(), // diff id -> timestamp, for the marker pop
   mistakes: 0,
   hintsLeft: 3,
   hintsUsed: 0,
@@ -78,6 +79,7 @@ function updateHud() {
   $('foundCount').textContent = `${state.found.size} / ${lv.differences.length}`;
   $('scoreText').textContent = String(state.score);
   $('comboText').textContent = `×${Math.max(1, state.combo)}`;
+  $('comboPill').className = `stat-pill combo-pill${state.combo >= 3 ? ' hot' : ''}`;
   $('hintCount').textContent = String(state.hintsLeft);
   $('hintBtn').disabled = state.hintsLeft <= 0 || state.complete || remaining() === 0;
   $('versusCount').textContent = remaining() === 1 ? '1 to find' : `${remaining()} to find`;
@@ -89,8 +91,11 @@ function updateHud() {
     dots[i].textContent = i < state.found.size ? '✓' : '';
   }
   const par = lv.parSeconds;
+  // Difficulty climbs one star per level, Easy to Master, alongside
+  // the difference count (5, 6, 7, 8, 9, 10).
   $('parText').textContent =
-    `Par ${formatTime(par)} · difficulty ${'●'.repeat(lv.difficulty)}${'○'.repeat(5 - lv.difficulty)}`;
+    `${lv.differences.length} differences · ${lv.difficultyName} ` +
+    `${'★'.repeat(lv.difficulty)}${'☆'.repeat(6 - lv.difficulty)} · Par ${formatTime(par)}`;
   const pill = $('timerPill');
   pill.className = `stat-pill${state.elapsed > par * 1.6 ? ' danger' : state.elapsed > par ? ' warn' : ''}`;
 }
@@ -102,7 +107,8 @@ function buildLevelSelect() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `level-card${i === state.levelIndex ? ' active' : ''}`;
-    card.setAttribute('aria-label', `Play level ${i + 1}: ${lv.name}`);
+    card.setAttribute('aria-label',
+      `Play level ${i + 1}: ${lv.name}, ${lv.difficultyName}, ${lv.differences.length} differences`);
     const preview = document.createElement('canvas');
     // A wide crop of the scene's top half keeps the level strip compact
     // enough that the whole atelier fits one desktop screen.
@@ -118,7 +124,7 @@ function buildLevelSelect() {
     meta.className = 'lc-meta';
     const earned = bestStars[lv.id] || 0;
     meta.innerHTML =
-      `<span>${lv.differences.length} differences</span>` +
+      `<span>${lv.differences.length} diffs · ${lv.difficultyName}</span>` +
       `<span class="lc-stars">${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}</span>`;
     card.append(preview, name, meta);
     card.addEventListener('click', () => {
@@ -132,6 +138,7 @@ function buildLevelSelect() {
 function startLevel(index, preset = {}) {
   state.levelIndex = ((index % LEVELS.length) + LEVELS.length) % LEVELS.length;
   state.found = new Map();
+  state.foundAt = new Map();
   state.mistakes = preset.mistakes || 0;
   state.hintsLeft = 3 - (preset.hintsUsed || 0);
   state.hintsUsed = preset.hintsUsed || 0;
@@ -175,7 +182,7 @@ function startLevel(index, preset = {}) {
   if (preset.complete && remaining() === 0) {
     finishLevel(true);
   } else if (!preset.quiet) {
-    showToast(`${lv.name} — find ${lv.differences.length} differences!`);
+    showToast(`${lv.name} (${lv.difficultyName}) — find ${lv.differences.length} differences!`);
   }
 }
 
@@ -244,15 +251,18 @@ function finishLevel(silent = false) {
 
 function markFound(diff) {
   state.found.set(diff.id, state.found.size + 1);
+  state.foundAt.set(diff.id, performance.now());
   state.combo += 1;
   state.bestCombo = Math.max(state.bestCombo, state.combo);
   const points = 100 + (state.combo - 1) * 25;
   state.score += points;
-  state.bursts.push({ x: diff.x, y: diff.y, born: performance.now() });
+  state.bursts.push({ x: diff.x, y: diff.y, born: performance.now(), points });
   playFound(state.combo - 1);
   if (remaining() === 0) {
     showToast(`Found — ${diff.label}! That was the last one.`);
     window.setTimeout(() => finishLevel(), 650);
+  } else if (state.combo >= 3) {
+    showToast(`Combo ×${state.combo}! ${diff.label}  +${points} · ${remaining()} still hiding`);
   } else {
     showToast(`Found — ${diff.label}!  +${points} · ${remaining()} still hiding`);
   }
@@ -332,7 +342,11 @@ function togglePause(force) {
 
 function drawMarker(ctx, diff, order, now) {
   const pulse = 1 + Math.sin(now * 0.004 + order) * 0.045;
-  const r = Math.max(30, diff.r * 0.82) * pulse;
+  // Fresh finds pop in with a little overshoot, then settle to the pulse.
+  const born = state.foundAt.get(diff.id) || 0;
+  const age = born ? Math.min(1, (now - born) / 420) : 1;
+  const pop = age >= 1 ? 1 : 0.55 + 0.62 * age - 0.17 * age * age;
+  const r = Math.max(30, diff.r * 0.82) * pulse * pop;
   ctx.save();
   ctx.beginPath();
   ctx.arc(diff.x, diff.y, r, 0, Math.PI * 2);
@@ -366,9 +380,24 @@ function drawMarker(ctx, diff, order, now) {
 }
 
 function drawBursts(ctx, now) {
-  state.bursts = state.bursts.filter((b) => now - b.born < 750);
+  state.bursts = state.bursts.filter((b) => now - b.born < 950);
   for (const burst of state.bursts) {
-    const age = (now - burst.born) / 750;
+    const age = (now - burst.born) / 950;
+    // Floating score text drifts up from the find.
+    if (burst.points) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - age * 1.15);
+      ctx.font = '900 27px "Trebuchet MS", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(255,247,232,0.95)';
+      const label = `+${burst.points}`;
+      ctx.strokeText(label, burst.x, burst.y - 34 - age * 44);
+      ctx.fillStyle = '#e14b3f';
+      ctx.fillText(label, burst.x, burst.y - 34 - age * 44);
+      ctx.restore();
+    }
     for (let i = 0; i < 14; i++) {
       const a = (i / 14) * Math.PI * 2 + burst.x * 0.01;
       const dist = 16 + age * 58;
@@ -407,6 +436,14 @@ function drawRipples(ctx, side, now) {
     ctx.strokeStyle = 'rgba(225,75,63,0.55)';
     ctx.lineWidth = 3;
     ctx.stroke();
+    ctx.font = '900 21px "Trebuchet MS", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(255,247,232,0.95)';
+    ctx.strokeText('−25', ripple.x, ripple.y - 26 - age * 26);
+    ctx.fillStyle = '#c93327';
+    ctx.fillText('−25', ripple.x, ripple.y - 26 - age * 26);
     ctx.restore();
   }
 }
@@ -433,6 +470,14 @@ function drawHintPulse(ctx, now) {
   ctx.fill();
   ctx.strokeStyle = '#fff7e8';
   ctx.lineWidth = 3;
+  ctx.stroke();
+  // A spinning dashed ring so the hint reads even in a still frame.
+  ctx.beginPath();
+  ctx.arc(diff.x, diff.y, 44, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(255,180,58,0.95)';
+  ctx.lineWidth = 4.6;
+  ctx.setLineDash([12, 9]);
+  ctx.lineDashOffset = now * 0.045;
   ctx.stroke();
   ctx.restore();
 }

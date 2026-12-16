@@ -1,4 +1,6 @@
-// The six pictures in the atelier, easiest first.
+// The six pictures in the atelier, easiest first: five big obvious
+// changes to warm up, then one more difference per level, each subtler
+// than the last, up to ten tiny edits in the finale (45 in all).
 // Each difference knows where it hides (in 640x500 panel coordinates),
 // how generous its tap radius is, and what to call it when found.
 
@@ -10,10 +12,11 @@ export const LEVELS = [
   {
     id: 'market',
     name: 'Sunrise Market',
-    kicker: 'Level 1 · Gentle warm-up',
-    blurb: 'Two market mornings, seven quiet changes. Tap either picture where they disagree.',
+    kicker: 'Level 1 · Easy warm-up',
+    blurb: 'Five big, friendly changes to warm up on. Tap either picture where they disagree.',
     difficulty: 1,
-    parSeconds: 90,
+    difficultyName: 'Easy',
+    parSeconds: 75,
     draw: drawMarket,
     differences: [
       { id: 'sun-hat', x: 545, y: 68, r: 50, label: 'the sun lost its cap' },
@@ -21,17 +24,16 @@ export const LEVELS = [
       { id: 'awning', x: 150, y: 198, r: 62, label: 'the fruit awning changed colour' },
       { id: 'balloons', x: 478, y: 112, r: 48, label: 'the yellow balloon escaped' },
       { id: 'apples', x: 112, y: 414, r: 48, label: 'the apples turned green' },
-      { id: 'cat-bow', x: 348, y: 356, r: 46, label: 'the market cat lost its bow' },
-      { id: 'sunflowers', x: 564, y: 356, r: 44, label: 'a sunflower went missing' },
     ],
   },
   {
     id: 'harbor',
     name: 'Harbor at Dusk',
-    kicker: 'Level 2 · Golden hour',
-    blurb: 'Boats are coming home and something on the dock is not as it was. Seven changes hide here.',
+    kicker: 'Level 2 · Gentle golden hour',
+    blurb: 'Boats are coming home and something on the dock is not as it was. Six changes hide here.',
     difficulty: 2,
-    parSeconds: 105,
+    difficultyName: 'Gentle',
+    parSeconds: 100,
     draw: drawHarbor,
     differences: [
       { id: 'lighthouse-band', x: 104, y: 208, r: 54, label: 'the lighthouse repainted its bands' },
@@ -40,16 +42,16 @@ export const LEVELS = [
       { id: 'boat-flag', x: 528, y: 252, r: 38, label: 'the fishing flag changed colour' },
       { id: 'buoy', x: 438, y: 402, r: 40, label: 'the buoy got a new coat of paint' },
       { id: 'crate-fish', x: 180, y: 404, r: 46, label: 'crabs moved into the fish crate' },
-      { id: 'dock-lantern', x: 544, y: 344, r: 42, label: 'the dock lantern went dark' },
     ],
   },
   {
     id: 'bookshop',
     name: 'The Cozy Bookshop',
-    kicker: 'Level 3 · Rainy evening',
+    kicker: 'Level 3 · Tricky rainy evening',
     blurb: 'Rain on the window, a cat on the chair, and seven small edits to the evening.',
-    difficulty: 2,
-    parSeconds: 115,
+    difficulty: 3,
+    difficultyName: 'Tricky',
+    parSeconds: 120,
     draw: drawBookshop,
     differences: [
       { id: 'book-row', x: 145, y: 208, r: 56, label: 'a book turned gold and leaned' },
@@ -64,10 +66,11 @@ export const LEVELS = [
   {
     id: 'reef',
     name: 'Coral Reef Post Office',
-    kicker: 'Level 4 · Underwater errands',
-    blurb: 'The turtle is delivering post, the octopus is dressed for it, and seven things shifted.',
-    difficulty: 3,
-    parSeconds: 125,
+    kicker: 'Level 4 · Hard underwater errands',
+    blurb: 'The turtle is delivering post, the octopus is dressed for it, and eight things shifted.',
+    difficulty: 4,
+    difficultyName: 'Hard',
+    parSeconds: 140,
     draw: drawReef,
     differences: [
       { id: 'fish-color', x: 182, y: 94, r: 44, label: 'one fish turned purple' },
@@ -77,15 +80,17 @@ export const LEVELS = [
       { id: 'seahorse', x: 240, y: 314, r: 48, label: 'the seahorse stripes changed' },
       { id: 'chest', x: 462, y: 428, r: 58, label: 'the treasure chest slammed shut' },
       { id: 'starfish', x: 118, y: 466, r: 38, label: 'the starfish turned teal' },
+      { id: 'small-fish', x: 432, y: 202, r: 34, label: 'a tiny pink fish slipped away' },
     ],
   },
   {
     id: 'observatory',
     name: 'Observatory Hill',
-    kicker: 'Level 5 · Star charts',
-    blurb: 'A rocket, a ringed planet and an owl in a scarf. The night sky keeps seven secrets.',
-    difficulty: 4,
-    parSeconds: 140,
+    kicker: 'Level 5 · Expert star charts',
+    blurb: 'A rocket, a ringed planet and an owl in a scarf. The night sky keeps nine secrets.',
+    difficulty: 5,
+    difficultyName: 'Expert',
+    parSeconds: 165,
     draw: drawObservatory,
     differences: [
       { id: 'shooting-star', x: 140, y: 74, r: 50, label: 'the shooting star fizzled out' },
@@ -95,15 +100,18 @@ export const LEVELS = [
       { id: 'telescope', x: 392, y: 308, r: 52, label: 'the telescope got repainted' },
       { id: 'owl-scarf', x: 196, y: 414, r: 46, label: 'the owl took off its scarf' },
       { id: 'tent-flag', x: 542, y: 400, r: 44, label: 'the tent flag changed colour' },
+      { id: 'moon-crater', x: 56, y: 60, r: 34, label: 'an extra crater appeared on the moon' },
+      { id: 'tent-window', x: 570, y: 452, r: 32, label: 'the tent window went dark' },
     ],
   },
   {
     id: 'forest',
     name: 'Mushroom Forest Tea Party',
-    kicker: 'Level 6 · The grand finale',
-    blurb: 'Everyone is invited, the cake is ready, and the forest rearranged seven details.',
-    difficulty: 5,
-    parSeconds: 155,
+    kicker: 'Level 6 · Master finale',
+    blurb: 'Everyone is invited, the cake is ready, and the forest rearranged ten tiny details.',
+    difficulty: 6,
+    difficultyName: 'Master',
+    parSeconds: 190,
     draw: drawForest,
     differences: [
       { id: 'mushroom-spots', x: 112, y: 308, r: 60, label: 'mushroom spots faded away' },
@@ -113,6 +121,9 @@ export const LEVELS = [
       { id: 'fox-scarf', x: 212, y: 424, r: 48, label: 'the fox took off its scarf' },
       { id: 'lantern-lit', x: 556, y: 278, r: 44, label: 'a forest lantern went dark' },
       { id: 'snail', x: 548, y: 456, r: 42, label: 'the snail shell turned blue' },
+      { id: 'mushroom-window', x: 146, y: 356, r: 32, label: 'the mushroom window went dark' },
+      { id: 'fox-tail', x: 282, y: 428, r: 32, label: 'the fox tail tip turned gold' },
+      { id: 'cake-candle', x: 502, y: 366, r: 34, label: 'the cake candle blew out' },
     ],
   },
 ];

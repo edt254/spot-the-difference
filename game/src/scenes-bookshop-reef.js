@@ -243,6 +243,23 @@ export function drawBookshop(ctx, alt, t) {
   ctx.lineWidth = 5;
   ctx.stroke();
 
+  // Small framed prints and a trailing plant atop the left bookcase.
+  rr(ctx, 438, 84, 34, 44, 5, '#6e4a2a', INK);
+  rr(ctx, 443, 89, 24, 34, 3, '#ffe3ec');
+  heart(ctx, 455, 106, 8, '#ff6b5e');
+  for (let i = 0; i < 5; i++) {
+    curve(ctx, 66 + i * 9, 58, 58 + i * 11, 84 + i * 5, 66 + i * 10, 104 + i * 4, '#3a9a5c', 3.4);
+    leaf(ctx, 62 + i * 11, 92 + i * 4, 9, i % 2 ? '#5cb85c' : '#3a9a5c', 0.7 - i * 0.3);
+  }
+  rr(ctx, 52, 40, 44, 20, 6, '#c96f4a', INK);
+  // Rug fringe and a pair of reading glasses left on the rug.
+  for (let i = 0; i < 13; i++) {
+    line(ctx, 196 + i * 22, 484, 192 + i * 22, 494, 'rgba(255,227,236,0.8)', 3);
+  }
+  circ(ctx, 452, 470, 11, 'none', '#3a2a5e');
+  circ(ctx, 478, 470, 11, 'none', '#3a2a5e');
+  curve(ctx, 463, 468, 465, 462, 467, 468, '#3a2a5e', 3);
+
   // Stack of books on the floor.
   const stackCols = ['#7c5cbf', '#159a8c', '#e14b3f'];
   stackCols.forEach((c, i) => {
@@ -525,6 +542,34 @@ export function drawReef(ctx, alt, t) {
   for (const dx of [-12, -5, 5, 12]) {
     line(ctx, 566 + dx, 455, 566 + dx * 1.7, 463, '#e87a5e', 3.4);
   }
+
+  // Caustic light rippling across the sand and plankton drifting by.
+  for (let i = 0; i < 8; i++) {
+    const cx = 52 + i * 78 + Math.sin(t * 0.0016 + i * 1.8) * 7;
+    curve(ctx, cx - 30, 468 + (i % 3) * 9, cx, 458 + (i % 3) * 9, cx + 30, 468 + (i % 3) * 9,
+      'rgba(255,248,210,0.5)', 4);
+  }
+  speckle(ctx, rng, 70, [8, 30, 632, 430], ['#dff6ff', '#ffe9b8'], 1.7);
+  // One tiny pink fish that only swims in the original (level 4's
+  // subtlest difference, now that the counts climb 5-6-7-8-9-10).
+  if (!on('small-fish')) fish(ctx, 432, 202, 0.62, '#ff8fab', '#e86a9a', -1);
+  // A far-off school, silhouetted against the blue.
+  for (let i = 0; i < 7; i++) {
+    const fx = 356 + i * 34 + Math.sin(t * 0.0012) * 5;
+    const fy = 62 + (i % 3) * 17;
+    ell(ctx, fx, fy, 13, 6, 'rgba(20,70,110,0.5)');
+    poly(ctx, [[fx + 11, fy], [fx + 20, fy - 7], [fx + 20, fy + 7]], 'rgba(20,70,110,0.5)');
+  }
+  // Coral polyps: tiny bright mouths all over the garden.
+  for (let i = 0; i < 34; i++) {
+    const px = pick(rng, [range(rng, 66, 196), range(rng, 438, 566)]);
+    const py = range(rng, 386, 456);
+    circ(ctx, px, py, range(rng, 2.2, 4.2),
+      pick(rng, ['rgba(255,205,220,0.9)', 'rgba(255,233,168,0.9)', 'rgba(185,236,217,0.9)']));
+  }
+  // Foreground kelp framing the corners.
+  seaweed(ctx, 14, 500, 168, 'rgba(24,110,84,0.85)', sway * 1.2);
+  seaweed(ctx, 628, 500, 150, 'rgba(24,110,84,0.8)', -sway * 1.2);
 
   // Rising bubbles, same stream on both panels.
   for (let i = 0; i < 22; i++) {
