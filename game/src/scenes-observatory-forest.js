@@ -23,6 +23,18 @@ export function drawObservatory(ctx, alt, t) {
   const on = (id) => alt.has(id);
   skyGradient(ctx, [[0, '#131038'], [0.45, '#2a2560'], [0.78, '#4a3a7e'], [1, '#6e4a7e']]);
   speckle(ctx, rng, 190, [0, 0, W, 360], ['#ffffff', '#ffe9b8', '#bfe3ff'], 2);
+  // The Milky Way: a soft diagonal river of starlight.
+  ctx.save();
+  ctx.translate(320, 150);
+  ctx.rotate(0.52);
+  const milky = ctx.createLinearGradient(0, -64, 0, 64);
+  milky.addColorStop(0, 'rgba(200,215,255,0)');
+  milky.addColorStop(0.5, 'rgba(200,215,255,0.20)');
+  milky.addColorStop(1, 'rgba(200,215,255,0)');
+  ctx.fillStyle = milky;
+  ctx.fillRect(-430, -64, 860, 128);
+  ctx.restore();
+  speckle(ctx, rng, 130, [40, 6, 600, 300], ['#ffffff', '#d8e6ff'], 1.5);
   sparkles(ctx, rng, 30, [12, 10, 628, 330], '#fff3c4', t);
   cloud(ctx, 96, 268, 0.8, 'rgba(90,74,140,0.75)');
   cloud(ctx, 560, 240, 0.66, 'rgba(90,74,140,0.7)');
@@ -104,9 +116,11 @@ export function drawObservatory(ctx, alt, t) {
   circ(ctx, 424, 58, 3.4, '#9ab0d0');
   circ(ctx, 606, 176, 9, '#ffe3c2');
 
-  // Crescent moon top left.
+  // Crescent moon top left; the twin gains one small crater.
   circ(ctx, 66, 66, 30, '#fff3c4');
   circ(ctx, 82, 56, 26, '#1c1850');
+  circ(ctx, 50, 82, 4.6, '#e8d8a8');
+  if (on('moon-crater')) circ(ctx, 56, 56, 5.4, '#d8c48e');
   star(ctx, 112, 92, 8, '#ffe9b8');
 
   // Rocket on its launch hillock: fins change colour in the twin.
@@ -234,6 +248,10 @@ export function drawObservatory(ctx, alt, t) {
   poly(ctx, [[536, 434], [558, 478], [544, 478]], '#7a3a24');
   line(ctx, 536, 402, 536, 378, '#5c4630', 4);
   poly(ctx, [[536, 378], [562, 386], [536, 394]], on('tent-flag') ? '#159a8c' : '#ffd23e', INK);
+  // Round tent window, lit in the original, dark in the twin.
+  circ(ctx, 570, 452, 10.5, on('tent-window') ? '#7a4a3a' : '#ffe9a8', INK);
+  line(ctx, 570, 442, 570, 462, '#5c3a24', 2.6);
+  line(ctx, 560, 452, 580, 452, '#5c3a24', 2.6);
   lantern(ctx, 492, 462, 14, '#ffb43a');
   for (let i = 0; i < 6; i++) {
     circ(ctx, 330 + i * 22 + range(rng, -4, 4), 484 + range(rng, -3, 5), 4.5, '#9ab8a8');
@@ -362,8 +380,9 @@ export function drawForest(ctx, alt, t) {
   circ(ctx, 78, 356, 12, '#ffe9a8', INK);
   line(ctx, 78, 344, 78, 368, '#6e4a2a', 3);
   line(ctx, 66, 356, 90, 356, '#6e4a2a', 3);
-  circ(ctx, 146, 356, 12, '#ffe9a8', INK);
+  circ(ctx, 146, 356, 12, on('mushroom-window') ? '#8a7a6e' : '#ffe9a8', INK);
   line(ctx, 146, 344, 146, 368, '#6e4a2a', 3);
+  line(ctx, 134, 356, 158, 356, '#6e4a2a', 3);
   mushroom(ctx, 196, 446, 0.62, '#7c5cbf', [[-18, -76, 9], [16, -64, 8], [0, -90, 7]]);
   mushroom(ctx, 36, 462, 0.5, '#ffb43a', [[-14, -72, 9], [18, -80, 8]]);
 
@@ -432,6 +451,15 @@ export function drawForest(ctx, alt, t) {
     circ(ctx, 444, 357, 7, '#e14b3f', INK);
     circ(ctx, 480, 357, 7, '#e14b3f', INK);
   }
+  // A candle beside the cake, its flame out in the twin.
+  ell(ctx, 502, 394, 13, 4.6, '#c9a86e');
+  rr(ctx, 498, 360, 8, 32, 3, '#ffffff', INK);
+  line(ctx, 498, 370, 506, 366, '#ff8fab', 3);
+  line(ctx, 498, 382, 506, 378, '#ff8fab', 3);
+  if (!on('cake-candle')) {
+    ell(ctx, 502, 348, 6, 10.5, '#ffb43a');
+    ell(ctx, 502, 351, 3, 6, '#fff3c4');
+  }
   // Toadstool stools around the table.
   mushroom(ctx, 262, 452, 0.58, '#ff8a6e', [[-16, -74, 9], [18, -66, 8]]);
   mushroom(ctx, 506, 456, 0.58, '#4a90d9', [[-16, -74, 9], [18, -66, 8]]);
@@ -439,7 +467,8 @@ export function drawForest(ctx, alt, t) {
   // Fox guest wearing a scarf in the original only.
   groundShadow(ctx, 212, 472, 54, 9);
   curve(ctx, 238, 456, 282, 452, 286, 420, '#e87a2a', 21);
-  curve(ctx, 272, 434, 286, 428, 286, 420, '#fff3e0', 15);
+  curve(ctx, 272, 434, 286, 428, 286, 420,
+    on('fox-tail') ? '#ffb43a' : '#fff3e0', 15);
   ell(ctx, 212, 438, 34, 30, '#f28a3a');
   ell(ctx, 212, 448, 19, 20, '#fff3e0');
   circ(ctx, 212, 398, 26, '#f28a3a');
@@ -524,4 +553,37 @@ export function drawForest(ctx, alt, t) {
   curve(ctx, 64, 196, 110, 182, 158, 192, '#5c4630', 7);
   songbird(102, 178, '#4a90d9');
   songbird(140, 184, '#ff8fab');
+
+  // Bunting from the mushroom house to the treehouse, and vines overhead.
+  curve(ctx, 168, 286, 224, 316, 282, 272, 'rgba(90,60,40,0.75)', 2.6);
+  const flagCols = ['#ff6b5e', '#ffb43a', '#159a8c', '#ff8fab', '#7c5cbf'];
+  for (let i = 0; i < 6; i++) {
+    const tPos = (i + 0.5) / 6;
+    const fx = 168 + (282 - 168) * tPos;
+    const fy = 286 + (272 - 286) * tPos + Math.sin(tPos * Math.PI) * 17;
+    poly(ctx, [[fx - 9, fy], [fx + 9, fy], [fx, fy + 19]], flagCols[i % flagCols.length], INK);
+  }
+  for (const vx of [206, 452, 626]) {
+    curve(ctx, vx, 96, vx - 12, 150, vx + 4, 196, '#2f7a52', 4);
+    for (let i = 0; i < 4; i++) {
+      leaf(ctx, vx - 6 + (i % 2) * 13, 122 + i * 22, 11, i % 2 ? '#45a06a' : '#5cb87e',
+        i % 2 ? 0.9 : -0.9);
+    }
+  }
+  // Chimney smoke curling from the mushroom house.
+  rr(ctx, 152, 262, 17, 30, 5, '#a85a4a', INK);
+  for (let i = 0; i < 4; i++) {
+    const sy = 252 - i * 17 - Math.sin(t * 0.002 + i) * 3;
+    ctx.save();
+    ctx.globalAlpha = 0.55 - i * 0.11;
+    circ(ctx, 160 + i * 7 + Math.sin(t * 0.0016 + i * 1.8) * 4, sy, 8 + i * 3.4, '#ffffff');
+    ctx.restore();
+  }
+  // Fallen acorns and a toadstool cluster in the foreground grass.
+  for (const [ax, ay] of [[150, 486], [560, 488], [330, 492]]) {
+    ell(ctx, ax, ay, 7, 9, '#c98a52');
+    ell(ctx, ax, ay - 6, 8, 5, '#7a4b2a');
+    line(ctx, ax, ay - 10, ax + 3, ay - 15, '#5c4630', 2.6);
+  }
+  mushroom(ctx, 606, 492, 0.42, '#ff8fab', [[-16, -74, 9], [18, -66, 8]]);
 }

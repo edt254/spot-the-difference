@@ -190,7 +190,7 @@ export function drawMarket(ctx, alt, t) {
   ell(ctx, 338, 452, 40, 9, '#b9a3e8');
   crate(ctx, 292, 398, 92, 42, '#c98a52');
   cat(ctx, 338, 382, 1.05, '#f59b4a', '#ffe3c2',
-    { stripes: true, bow: on('cat-bow') ? null : '#e14b3f' });
+    { stripes: true, bow: '#e14b3f' });
   circ(ctx, 282, 442, 13, '#ff8fab', INK);
   curve(ctx, 272, 434, 282, 442, 292, 434, '#e14b3f', 2.4);
   curve(ctx, 272, 450, 282, 442, 292, 450, '#e14b3f', 2.4);
@@ -205,7 +205,7 @@ export function drawMarket(ctx, alt, t) {
     flower(ctx, x, y, s, '#ffb43a', '#7a4b2a');
   };
   sunflower(530, 372, 17);
-  if (!on('sunflowers')) sunflower(564, 348, 20);
+  sunflower(564, 348, 20);
   sunflower(596, 376, 16);
 
   // Pigeons pecking between the stalls.
@@ -236,6 +236,38 @@ export function drawMarket(ctx, alt, t) {
     curve(ctx, 511 + dx, 398, 515 + dx, 394, 519 + dx, 398, '#b97a34', 2.6);
   }
   circ(ctx, 493, 456, 6, '#3a2a5e');
+
+  // String lights sagging under both awnings, bulbs warm against the shade.
+  const stringLights = (x1, x2, y) => {
+    curve(ctx, x1, y, (x1 + x2) / 2, y + 30, x2, y, 'rgba(90,55,25,0.7)', 2.4);
+    for (let i = 0; i < 7; i++) {
+      const tPos = (i + 0.5) / 7;
+      const bx = x1 + (x2 - x1) * tPos;
+      const by = y + Math.sin(tPos * Math.PI) * 15 + 5;
+      const glow = 0.5 + 0.5 * Math.sin(t * 0.004 + i * 1.9 + x1);
+      ctx.save();
+      ctx.globalAlpha = 0.3 + glow * 0.45;
+      circ(ctx, bx, by, 11, 'rgba(255,205,110,0.55)');
+      ctx.restore();
+      circ(ctx, bx, by, 4.6, ['#ffd23e', '#ff8fab', '#7fd8c9'][i % 3]);
+    }
+  };
+  stringLights(58, 242, 238);
+  stringLights(420, 592, 248);
+
+  // Flower boxes along the stall counters and petals on the cobbles.
+  for (const fx of [70, 108, 196, 234]) flower(ctx, fx, 306, 8, '#ff8fab', '#ffd23e');
+  for (const fx of [430, 578]) flower(ctx, fx, 312, 8, '#c9a8f0', '#ffd23e');
+  for (let i = 0; i < 26; i++) {
+    ell(ctx, range(rng, 16, 624), range(rng, 438, 494), range(rng, 3, 6), 2.2,
+      pick(rng, ['rgba(255,143,171,0.75)', 'rgba(255,217,138,0.8)', 'rgba(255,255,255,0.7)']),
+      range(rng, 0, 3));
+  }
+  // Two distant birds riding the morning thermal.
+  for (const [bx, by, s] of [[196, 96, 1], [238, 76, 0.75]]) {
+    curve(ctx, bx - 13 * s, by, bx - 4 * s, by - 7 * s, bx, by, 'rgba(90,60,80,0.75)', 2.8);
+    curve(ctx, bx, by, bx + 4 * s, by - 7 * s, bx + 13 * s, by, 'rgba(90,60,80,0.75)', 2.8);
+  }
 
   sparkles(ctx, rng, 10, [20, 30, 620, 300], '#fff3c4', t);
 }
@@ -429,6 +461,32 @@ export function drawHarbor(ctx, alt, t) {
   line(ctx, 562, 448, 562, 330, '#3a2a5e', 7);
   curve(ctx, 562, 332, 562, 312, 544, 310, '#3a2a5e', 6);
   line(ctx, 544, 310, 544, 322, '#3a2a5e', 3.4);
-  lantern(ctx, 544, 344, 21, on('dock-lantern') ? '#8a7a9e' : '#ffb43a', !on('dock-lantern'));
+  lantern(ctx, 544, 344, 21, '#ffb43a', true);
   rr(ctx, 540, 442, 44, 10, 4, '#3a2a5e');
+
+  // Distant sailboats on the horizon and foam worrying the rocks.
+  const farBoat = (x, y, s, sail) => {
+    poly(ctx, [[x, y], [x, y - 34 * s], [x + 20 * s, y]], sail);
+    poly(ctx, [[x - 3 * s, y], [x - 3 * s, y - 26 * s], [x - 17 * s, y]], sail);
+    poly(ctx, [[x - 19 * s, y + 3 * s], [x + 22 * s, y + 3 * s], [x + 15 * s, y + 10 * s], [x - 12 * s, y + 10 * s]],
+      'rgba(58,42,94,0.85)');
+  };
+  farBoat(238, 290, 0.8, 'rgba(255,227,194,0.9)');
+  farBoat(452, 284, 0.62, 'rgba(255,205,190,0.85)');
+  for (let i = 0; i < 9; i++) {
+    const fx = 34 + i * 19 + Math.sin(t * 0.002 + i * 1.7) * 3;
+    curve(ctx, fx - 9, 366 + (i % 3) * 5, fx, 360 + (i % 3) * 5, fx + 9, 366 + (i % 3) * 5,
+      'rgba(255,255,255,0.65)', 3);
+  }
+  // Sparkle crosses dancing on the water.
+  for (let i = 0; i < 16; i++) {
+    const sx = range(rng, 200, 624);
+    const sy = range(rng, 312, 436);
+    const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 0.003 + i * 2.1));
+    ctx.save();
+    ctx.globalAlpha = tw * 0.8;
+    line(ctx, sx - 6, sy, sx + 6, sy, '#ffe9b8', 2.4);
+    line(ctx, sx, sy - 4, sx, sy + 4, '#ffe9b8', 2.4);
+    ctx.restore();
+  }
 }
